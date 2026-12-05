@@ -1,13 +1,13 @@
 fun main() {
-
-    fun part1(input: List<String>): Int = input
-        .map { it.toInt() }
-        .groupingBy { it }
-        .eachCount()
-        .entries
-        .sortedByDescending { it.value }
-        .take(3)
-        .fold(1) { acc, (number, _) -> acc * number }
+    fun part1(input: List<String>): Int =
+        input
+            .map { it.toInt() }
+            .groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .take(3)
+            .fold(1) { acc, (number, _) -> acc * number }
 
     fun part2(input: List<String>): Int =
         input

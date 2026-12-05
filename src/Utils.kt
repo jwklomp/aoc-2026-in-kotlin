@@ -11,8 +11,9 @@ import kotlin.math.sqrt
  */
 fun Any?.println() = println(this)
 
-
-class FixedSizeQueue<T>(private val maxSize: Int) {
+class FixedSizeQueue<T>(
+    private val maxSize: Int,
+) {
     private val queue = ArrayDeque<T>()
 
     fun enqueue(element: T) {
@@ -23,9 +24,7 @@ class FixedSizeQueue<T>(private val maxSize: Int) {
         }
     }
 
-    fun toList(): List<T> {
-        return queue.toList()
-    }
+    fun toList(): List<T> = queue.toList()
 }
 
 enum class Direction {
@@ -35,16 +34,16 @@ enum class Direction {
     RIGHT,
 }
 
-
 /**
  * Helper extension function to get the next direction when turning right.
  */
-fun Direction.turnRight(): Direction = when (this) {
-    Direction.UP -> Direction.RIGHT
-    Direction.RIGHT -> Direction.DOWN
-    Direction.DOWN -> Direction.LEFT
-    Direction.LEFT -> Direction.UP
-}
+fun Direction.turnRight(): Direction =
+    when (this) {
+        Direction.UP -> Direction.RIGHT
+        Direction.RIGHT -> Direction.DOWN
+        Direction.DOWN -> Direction.LEFT
+        Direction.LEFT -> Direction.UP
+    }
 
 // find the GCD (Greatest Common Divisor)
 fun gcd(
@@ -103,14 +102,20 @@ fun <T> Iterable<T>.takeWhileInclusive(predicate: (T) -> Boolean): List<T> {
     }
 }
 
-data class Point(val x: Long, val y: Long)
+data class Point(
+    val x: Long,
+    val y: Long,
+)
 
 fun manhattanDistance(
     first: Point,
     second: Point,
 ) = abs(first.x - second.x) + abs(first.y - second.y)
 
-data class Interval(val from: Long, val to: Long)
+data class Interval(
+    val from: Long,
+    val to: Long,
+)
 
 /**
  * Merge overlapping intervals.
@@ -180,15 +185,21 @@ fun <T> List<List<T>>.windowed2D(size: Int): List<List<List<T>>> {
     }
 }
 
-fun <T> List<T>.uniquePairs(): List<Pair<T, T>> {
-    return this.flatMapIndexed { index, first ->
+fun <T> List<T>.uniquePairs(): List<Pair<T, T>> =
+    this.flatMapIndexed { index, first ->
         this.subList(index + 1, this.size).map { second -> first to second }
     }
-}
 
-data class Point3D(val x: Long, val y: Long, val z: Long)
+data class Point3D(
+    val x: Long,
+    val y: Long,
+    val z: Long,
+)
 
-fun euclideanDistance(first: Point3D, second: Point3D): Double {
+fun euclideanDistance(
+    first: Point3D,
+    second: Point3D,
+): Double {
     val dx = (second.x - first.x).toDouble()
     val dy = (second.y - first.y).toDouble()
     val dz = (second.z - first.z).toDouble()
@@ -206,11 +217,14 @@ fun euclideanDistance(first: Point3D, second: Point3D): Double {
 fun <T> findAllPathsInDAG(
     graph: Map<T, List<T>>,
     start: T,
-    end: T
+    end: T,
 ): List<List<T>> {
     val allPaths = mutableListOf<List<T>>()
 
-    fun findPaths(current: T, currentPath: List<T>) {
+    fun findPaths(
+        current: T,
+        currentPath: List<T>,
+    ) {
         val newPath = currentPath + current
 
         // Base case: reached the end
@@ -244,7 +258,7 @@ fun <T> findAllPathsInDAG(
 fun <T> countAllPathsInDAG(
     graph: Map<T, List<T>>,
     start: T,
-    end: T
+    end: T,
 ): Long {
     val memo = mutableMapOf<T, Long>()
 
@@ -282,11 +296,15 @@ fun <T> findPathsWithRequiredNodes(
     graph: Map<T, List<T>>,
     start: T,
     end: T,
-    requiredNodes: Set<T>
+    requiredNodes: Set<T>,
 ): List<List<T>> {
     val allPaths = mutableListOf<List<T>>()
 
-    fun findPaths(current: T, currentPath: List<T>, visitedRequired: Set<T>) {
+    fun findPaths(
+        current: T,
+        currentPath: List<T>,
+        visitedRequired: Set<T>,
+    ) {
         val newPath = currentPath + current
         val newVisited = if (current in requiredNodes) visitedRequired + current else visitedRequired
 
@@ -325,14 +343,20 @@ fun <T> countPathsWithRequiredNodes(
     graph: Map<T, List<T>>,
     start: T,
     end: T,
-    requiredNodes: Set<T>
+    requiredNodes: Set<T>,
 ): Long {
     // State: (current node, set of required nodes visited so far)
-    data class State(val node: T, val visited: Set<T>)
+    data class State(
+        val node: T,
+        val visited: Set<T>,
+    )
 
     val memo = mutableMapOf<State, Long>()
 
-    fun countPaths(current: T, visitedRequired: Set<T>): Long {
+    fun countPaths(
+        current: T,
+        visitedRequired: Set<T>,
+    ): Long {
         // Update visited required nodes if current is required
         val newVisited = if (current in requiredNodes) visitedRequired + current else visitedRequired
 
@@ -359,3 +383,28 @@ fun <T> countPathsWithRequiredNodes(
     return countPaths(start, emptySet())
 }
 
+/**
+ * Returns all unique permutations of this list.
+ *
+ * Duplicate elements produce a single distinct result per arrangement,
+ * e.g. `[a, b, b]` yields `[a, b, b]`, `[b, a, b]`, `[b, b, a]`.
+ *
+ * The result is a [Set] with no guaranteed order. Each permutation is a
+ * new list; the receiver is not modified.
+ *
+ * Complexity: runs in O(n! · n) time for n distinct elements. Elements
+ * that repeat reduce the output count accordingly, but this implementation
+ * still generates all raw permutations before deduplicating, so it is
+ * impractical for lists with few distinct elements or more than
+ * roughly 8–9 items. For large or highly repetitive inputs, prefer a
+ * lazy, duplicate-skipping variant.
+ *
+ * @return a set containing every distinct permutation of this list;
+ *         a single permutation of an empty list (the empty list itself).
+ */
+fun <T> List<T>.uniquePermutations(): Set<List<T>> =
+    fold(listOf(listOf<T>())) { acc, x ->
+        acc.flatMap { perm ->
+            (0..perm.size).map { i -> perm.subList(0, i) + x + perm.subList(i, perm.size) }
+        }
+    }.toSet()

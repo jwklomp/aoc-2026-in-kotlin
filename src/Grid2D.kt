@@ -78,6 +78,31 @@ class Grid2D<T>(private val grid: List<MutableList<T>>) {
 
 data class Cell<T>(var value: T, val x: Int, val y: Int)
 
+data class Square<T>(
+    val topLeft: Cell<T>,
+    val topRight: Cell<T>,
+    val bottomLeft: Cell<T>,
+    val bottomRight: Cell<T>,
+)
+
+fun <T> getAllSquares(grid: Grid2D<T>): List<Square<T>> {
+    val width = grid.getNrOfRows()
+    val height = grid.getNrOfColumns()
+
+    return (0 until height).flatMap { y ->
+        (0 until width).flatMap { x ->
+            (1 until minOf(width - x, height - y)).map { size ->
+                Square(
+                    topLeft = grid.getCell(x, y),
+                    topRight = grid.getCell(x + size, y),
+                    bottomLeft = grid.getCell(x, y + size),
+                    bottomRight = grid.getCell(x + size, y + size),
+                )
+            }
+        }
+    }
+}
+
 enum class Border{
     T, B, L, R
 }
